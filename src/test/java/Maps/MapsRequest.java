@@ -5,6 +5,8 @@ import io.restassured.path.json.JsonPath;
 import org.testng.annotations.Test;
 
 
+import java.io.File;
+
 import static Payloads.MapsPayload.*;
 import static io.restassured.RestAssured.*;
 import static org.hamcrest.core.IsEqual.equalTo;
@@ -21,14 +23,19 @@ public class MapsRequest {
     public void testMapAPI()
     {
 //        RestAssured.baseURI = "https://rahulshettyacademy.com/";
+
         String baseURL = "https://rahulshettyacademy.com/";
-//        RestAssured.baseURI = baseURL;
         baseURI = baseURL;
+//        RestAssured.baseURI = baseURL;
+
+        File jsonFile = new File("src/test/resources/addPlace.json"); //To read from a JSON file instead of using PayLoad class
+
 
         //Add Place "Post Request":
-        String addPlaceResponse = given().queryParam("key", key)
+        String addPlaceResponse = given().log().all().queryParam("key", key)
                 .header("Content-Type","application/json")
-                .body(addPlaceRequestBody())
+//                .body(addPlaceRequestBody())
+                .body(jsonFile) //To read from a JSON file instead of using PayLoad class
                 .when().post("maps/api/place/add/json")
                 .then().assertThat().statusCode(200)
 //                .then().assertThat().statusCode(20) //To test failure
@@ -37,7 +44,7 @@ public class MapsRequest {
                 .assertThat().body("scope", equalTo("APP"))
                 .body("status", equalTo("OK"))
 //                .log().all();
-//                .log().body() // ---> json
+                .log().body() // ---> json
                 .extract().response().asString(); // --->String "parsing response as JSON to String"
 
         System.out.println(addPlaceResponse);
@@ -50,6 +57,7 @@ public class MapsRequest {
 
 //        String newAddress = "10 Street of bartenders";
 
+        //Commenting from line 61 to line 116 to check reading from the JSON file to prevent updating the place using update request
         //Update place using PUT request:
         given().queryParam("key", key)
                 .header("Content-Type","application/json")
@@ -107,6 +115,14 @@ public class MapsRequest {
 
         System.out.println(deleteCheckResponse);
 
-
     }
 }
+
+
+//RequestBuilder ---> clean up (use a DRY concept "Don't Repeat Yourself" to avoid repetition and use only one time using Request Builder feature "RequestBuilder.build")
+//The coming lines should be (stored) in a method and be called when required and it will be built on its own
+
+//Clean this(avoid repeating this)
+//given().queryParam("key", key)
+//                .queryParam("place_id", placeID)
+/// /                .header("Content-Type","application/json")
